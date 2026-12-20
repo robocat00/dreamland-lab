@@ -28,11 +28,11 @@ jobs:
       - name: Configure GitHub Pages
         uses: actions/configure-pages@v5
       - name: Build gallery
-        run: python3 scripts/build.py
+        run: python3 Dreamland_Lab_GitHub_Pages/scripts/build.py
       - name: Upload website
         uses: actions/upload-pages-artifact@v4
         with:
-          path: _site
+          path: Dreamland_Lab_GitHub_Pages/_site
 
   deploy:
     needs: build
