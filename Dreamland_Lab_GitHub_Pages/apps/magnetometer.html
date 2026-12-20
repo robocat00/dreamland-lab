@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#101a25">
+<title>Magnetometer | 자기장 측정기</title>
+<style>
+:root{color-scheme:dark;--bg:#101a25;--panel:#182636;--line:#304359;--muted:#a6b7c8;--ink:#f2f7fb;--accent:#64e2c5;--yellow:#f8cc78;--blue:#88b9ff;font-family:system-ui,-apple-system,BlinkMacSystemFont,"Malgun Gothic",sans-serif}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(ellipse at top,#223a4b 0%,var(--bg) 43%);color:var(--ink);min-height:100vh}main{max-width:680px;margin:auto;padding:22px 16px 36px}header{display:flex;justify-content:space-between;align-items:center;margin-bottom:18px;gap:12px}h1{font-size:1.3rem;letter-spacing:-.05em;margin:0}header small{color:var(--muted);display:block;margin-top:4px;font-size:.8rem}.status{display:flex;gap:7px;align-items:center;max-width:50%;font-size:.8rem;color:var(--muted);text-align:right}.dot{height:9px;width:9px;flex:none;border-radius:50%;background:#718194}.status[data-mode=real] .dot{background:var(--accent);box-shadow:0 0 10px #64e2c5}.status[data-mode=demo] .dot{background:var(--yellow)}.panel{background:linear-gradient(145deg,#1b2c3d,#162332);border:1px solid var(--line);border-radius:19px;padding:16px;margin-bottom:12px;box-shadow:0 12px 36px #0002}.hero{text-align:center;padding:20px 14px 14px}.eyebrow{color:var(--muted);font-size:.93rem}.big{font-size:clamp(3.2rem,13vw,5.4rem);line-height:1.14;letter-spacing:-.065em;font-weight:720;color:var(--accent);font-variant-numeric:tabular-nums;margin:5px 0}.unit{font-size:1.15rem;letter-spacing:0;color:var(--muted);font-weight:500}.scale{position:relative;height:13px;background:#304359;border-radius:10px;margin:18px 7px 7px;overflow:hidden}.scale i{height:100%;display:block;border-radius:10px;background:var(--accent);width:0;transition:width .1s}.scale-row{display:flex;justify-content:space-between;color:var(--muted);font-size:.8rem;margin:0 7px}.axes,.metrics{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}.metric{background:#11202e;border:1px solid #26394c;border-radius:12px;text-align:left;padding:12px 9px;min-width:0}.metric span{display:block;color:var(--muted);font-size:.76rem;white-space:normal}.metric b{margin-top:5px;display:block;font-size:clamp(1rem,4vw,1.45rem);font-variant-numeric:tabular-nums;overflow-wrap:anywhere}.metric small{color:var(--muted);font-size:.72rem}.axes{margin-top:15px}.axes .metric{text-align:center;padding:9px 5px}.axes .metric b{font-size:1rem}.metrics{margin-top:10px}.card-title{display:flex;justify-content:space-between;align-items:center;gap:8px;margin-bottom:12px}.card-title h2{font-size:1rem;margin:0}.card-title small{color:var(--muted);font-size:.76rem}button{display:block;min-height:48px;border:1px solid var(--line);border-radius:12px;font:inherit;font-weight:650;font-size:.92rem;cursor:pointer;background:#23364a;color:var(--ink);padding:10px 12px;touch-action:manipulation}button:disabled{opacity:.45;cursor:not-allowed}button.primary{background:var(--accent);border-color:var(--accent);color:#102b29}button:focus-visible{outline:2px solid white;outline-offset:3px}.actions{display:grid;grid-template-columns:1.65fr 1fr;gap:8px;margin:12px 0}.subactions{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}.msg{font-size:.87rem;line-height:1.6;color:var(--muted);margin:12px 0 0}.msg[data-tone=warn]{color:var(--yellow)}.graph{height:170px;width:100%;display:block}.legend{display:flex;gap:14px;font-size:.76rem;color:var(--muted)}.legend i{display:inline-block;width:9px;height:9px;border-radius:50%;margin-right:5px}details{line-height:1.7;font-size:.88rem;color:var(--muted)}summary{font-weight:700;color:var(--ink);font-size:1rem;cursor:pointer}ol{padding-left:22px}a{color:var(--blue)}.warning{font-size:.83rem;color:#dcc9a6;line-height:1.65;padding:10px 0 0}code{font-size:.8rem;overflow-wrap:anywhere}footer{color:var(--muted);font-size:.76rem;text-align:center} @media(max-width:350px){.metrics{grid-template-columns:1fr 1fr}.metrics .metric:first-child{grid-column:span 2}}
+</style>
+</head>
+<body>
+<main>
+<header><div><h1>자기장 측정기</h1><small>MAGNETOMETER</small></div><div class="status" id="status" data-mode="idle" role="status"><i class="dot"></i><span id="statusText">대기 중</span></div></header>
+<section class="panel hero" aria-label="자기장 측정값">
+<div class="eyebrow">전체 자기장 강도 · B</div>
+<div class="big"><span id="total">—</span> <span class="unit">μT</span></div>
+<div class="scale" aria-hidden="true"><i id="bar"></i></div><div class="scale-row"><span>0 μT</span><span id="scaleMax">100 μT</span></div>
+<div class="axes"><div class="metric"><span>X축</span><b id="x">—</b><small>μT</small></div><div class="metric"><span>Y축</span><b id="y">—</b><small>μT</small></div><div class="metric"><span>Z축</span><b id="z">—</b><small>μT</small></div></div>
+<div class="actions"><button class="primary" id="start">측정 시작</button><button id="demo">데모 보기</button></div>
+<div class="msg" id="message" role="status" aria-live="polite">스마트폰의 자기장 센서를 사용합니다. 실제 수치는 측정 시작 후 표시됩니다.</div>
+</section>
+<section class="panel">
+<div class="card-title"><h2>기준값 비교</h2><small>차폐 누출 검사</small></div>
+<div class="metrics"><div class="metric"><span>기준 강도</span><b id="base">—</b><small>μT</small></div><div class="metric"><span>벡터 변화량</span><b id="delta">—</b><small>μT</small></div><div class="metric"><span>최대 강도</span><b id="peak">—</b><small>μT</small></div></div>
+<div class="subactions"><button id="baseline" disabled>기준값 설정 (2초)</button><button id="reset">기록 초기화</button></div>
+<div class="msg" id="baseMsg">자석과 깡통을 멀리 두고, 휴대전화 방향을 고정한 상태에서 기준값을 설정하세요.</div>
+</section>
+<section class="panel"><div class="card-title"><h2>실시간 그래프</h2><small>최근 30초</small></div><canvas class="graph" id="chart" aria-label="자기장 강도 및 기준 벡터 변화량 그래프"></canvas><div class="legend"><span><i style="background:var(--accent)"></i>전체 강도</span><span><i style="background:var(--yellow)"></i>기준 벡터 변화량</span></div></section>
+<section class="panel"><details open><summary>깡통의 자기장 누출 측정 방법</summary><ol><li>플로피 디스크는 별도 장소에 두고, 자석 케이스 등 자성 물품을 휴대전화에서 제거합니다.</li><li>깡통과 자석을 멀리 두고 휴대전화를 고정한 뒤, 측정 시작과 기준값 설정을 누릅니다.</li><li>휴대전화 방향과 위치를 일정하게 유지합니다. 밀폐된 깡통을 실제 플로피 보관 거리에 놓고 수치 변화를 확인합니다.</li><li>뚜껑과 옆면 등 여러 방향을 확인합니다. 강한 자석에 휴대전화를 직접 접촉시키지 않습니다.</li></ol><div class="warning">센서의 오차·측정 범위·포화 및 자세 변화가 결과에 영향을 줍니다. 수치가 작아도 플로피 디스크의 안전을 보증하지 않습니다. 철제 통도 완전 차폐를 보장하지 않으므로 자석과 디스크를 떨어뜨려 보관하세요.</div></details></section>
+<section class="panel"><details id="help"><summary>센서가 작동하지 않을 때</summary><p>크롬에서 HTTPS 주소로 직접 여세요. 인앱 브라우저나 iframe은 센서 접근을 제한할 수 있습니다. Android Chrome에서는 <code>chrome://flags</code>의 <strong>Generic Sensor Extra Classes</strong> 항목이 있는 경우 활성화 후 Chrome을 재시작해야 할 수 있습니다. 항목이 없거나 브라우저가 지원하지 않으면 네이티브 자기장 측정 앱이 필요합니다.</p><p>데모 모드는 실제 센서와 무관한 가상 값만 생성합니다. 측정값은 서버로 전송하지 않습니다.</p></details></section>
+<footer>μT = 마이크로테슬라 · 100 μT = 1 G</footer>
+</main>
+<script>
+'use strict';
+const el=id=>document.getElementById(id), fmt=n=>Number.isFinite(n)?n.toFixed(1):'—';
+const len=v=>Math.hypot(v.x,v.y,v.z);
+let sensor=null,timer=null,watchdog=null,tick=null,mode='idle',last=null,base=null,peak=null,points=[],capture=null,lastTime=0,started=0,epoch=0;
+const canvas=el('chart'), ctx=canvas.getContext('2d');
+function updateStatus(s,m,tone=''){
+  el('statusText').textContent=s;el('status').dataset.mode=mode;el('message').textContent=m;el('message').dataset.tone=tone;
+  el('start').textContent=(mode==='real'||mode==='pending')?'측정 중지':'측정 시작';el('demo').textContent=mode==='demo'?'데모 종료':'데모 보기';
+  el('baseline').disabled=!last||!['real','demo'].includes(mode)||!!capture;
+}
+function clearReadings(){last=null;base=null;peak=null;points=[];capture=null;lastTime=performance.now();el('baseMsg').textContent='자석과 깡통을 멀리 두고, 휴대전화 방향을 고정한 상태에서 기준값을 설정하세요.';render();}
+function stop(){epoch++;if(sensor){try{sensor.stop()}catch(e){}sensor=null}clearInterval(timer);clearInterval(tick);clearTimeout(watchdog);timer=watchdog=tick=null;capture=null;mode='idle';lastTime=0;last=null;clearReadings();updateStatus('대기 중','측정이 중지되었습니다.');}
+function error(msg){stop();updateStatus('측정 불가',msg,'warn');el('help').open=true;}
+function process(v){
+ if(![v.x,v.y,v.z].every(Number.isFinite))return;
+ last=v;lastTime=performance.now();const total=len(v);peak=peak===null?total:Math.max(peak,total);
+ if(capture){capture.sum.x+=v.x;capture.sum.y+=v.y;capture.sum.z+=v.z;capture.n++;if(lastTime-capture.start>=2000){const a=capture;base={x:a.sum.x/a.n,y:a.sum.y/a.n,z:a.sum.z/a.n};capture=null;points=[];el('baseMsg').textContent='기준값 설정 완료. 휴대전화 방향과 위치를 바꾸지 마세요.';el('baseline').disabled=false;}}
+ const delta=base?Math.hypot(v.x-base.x,v.y-base.y,v.z-base.z):null;
+ if(!points.length||lastTime-points[points.length-1].t>=70)points.push({t:lastTime,total,delta});
+ points=points.filter(p=>lastTime-p.t<=30000);render();
+}
+function render(){
+ const B=last?len(last):null, d=last&&base?Math.hypot(last.x-base.x,last.y-base.y,last.z-base.z):null;
+ el('total').textContent=fmt(B);for(const key of ['x','y','z'])el(key).textContent=fmt(last?.[key]);
+ el('base').textContent=fmt(base?len(base):null);el('delta').textContent=fmt(d);el('peak').textContent=fmt(peak);
+ const max=Math.max(100,Math.ceil((B||0)/100)*100);el('scaleMax').textContent=max+' μT';el('bar').style.width=((B||0)/max*100)+'%';
+ el('baseline').disabled=!last||!['real','demo'].includes(mode)||!!capture;draw();
+}
+function draw(){
+ const w=canvas.clientWidth,h=canvas.clientHeight;if(!w||!h)return;const dpr=Math.min(window.devicePixelRatio||1,3);
+ if(canvas.width!==Math.round(w*dpr)||canvas.height!==Math.round(h*dpr)){canvas.width=Math.round(w*dpr);canvas.height=Math.round(h*dpr)}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,w,h);
+ const x0=42,x1=w-8,y0=8,y1=h-23,top=Math.max(100,Math.ceil(Math.max(0,...points.flatMap(p=>[p.total,p.delta||0]))/50)*50);
+ ctx.font='11px system-ui';ctx.fillStyle='#a6b7c8';ctx.textAlign='right';
+ for(let i=0;i<=4;i++){const y=y1-(y1-y0)*i/4;ctx.strokeStyle='#304359';ctx.beginPath();ctx.moveTo(x0,y);ctx.lineTo(x1,y);ctx.stroke();ctx.fillText(String(Math.round(top*i/4)),x0-6,y+4);}
+ ctx.textAlign='left';ctx.fillText('−30s',x0,h-5);ctx.textAlign='right';ctx.fillText('현재',x1,h-5);
+ if(!points.length){ctx.textAlign='center';ctx.fillText('측정 데이터 없음',(x0+x1)/2,(y0+y1)/2);return;}
+ const now=points[points.length-1].t;
+ for(const [key,color] of [['total','#64e2c5'],['delta','#f8cc78']]){
+   ctx.beginPath();ctx.strokeStyle=color;ctx.lineWidth=2;let pen=false;
+   for(const p of points){const value=p[key];if(value===null){pen=false;continue;}const x=x1+(p.t-now)/30000*(x1-x0),y=y1-value/top*(y1-y0);if(pen)ctx.lineTo(x,y);else ctx.moveTo(x,y);pen=true;}ctx.stroke();
+ }
+}
+function real(){
+ if(mode==='real'||mode==='pending'){stop();return;}stop();if(!isSecureContext){error('HTTPS 환경이 필요합니다. GitHub Pages의 HTTPS 주소에서 열어주세요.');return;}
+ if(typeof Magnetometer!=='function'){error('이 브라우저에서 Magnetometer API가 제공되지 않습니다. 크롬 설정이나 네이티브 앱을 확인하세요.');return;}
+ mode='pending';const token=epoch;updateStatus('센서 연결 중','센서 권한을 확인하고 있습니다.');
+ try{
+  const active=new Magnetometer({frequency:20,referenceFrame:'device'});sensor=active;
+  active.addEventListener('reading',()=>{if(token!==epoch)return;const v={x:active.x,y:active.y,z:active.z};if(![v.x,v.y,v.z].every(Number.isFinite))return;if(mode==='pending'){clearTimeout(watchdog);mode='real';updateStatus('실제 측정 중','스마트폰 자기장 센서의 실제 값입니다.');}process(v);});
+  active.addEventListener('error',e=>{if(token!==epoch)return;const name=e.error?.name||'SensorError';error('센서 오류: '+name+'. '+(name==='NotAllowedError'||name==='SecurityError'?'브라우저 권한 또는 보안 정책에 의해 차단됐습니다.':'기기 센서를 사용할 수 없습니다.'));});
+  watchdog=setTimeout(()=>{if(token===epoch&&mode==='pending')error('센서 데이터가 도착하지 않았습니다. Chrome 센서 지원 및 권한을 확인하세요.');},8000);
+  active.start();tick=setInterval(()=>{if(mode==='real'&&performance.now()-lastTime>3500&&!document.hidden)error('센서 데이터가 중단되었습니다. 다시 측정을 시작해주세요.');},500);
+ }catch(e){error('센서 연결 실패: '+e.name+'. HTTPS, 센서 지원 또는 권한을 확인하세요.');}
+}
+function demo(){
+ if(mode==='demo'){stop();return;}stop();mode='demo';started=performance.now();updateStatus('가상 데모','데모 모드: 이 수치는 가상 데이터이며 실제 자기장 측정값이 아닙니다.','warn');
+ const sample=()=>{const t=(performance.now()-started)/1000,a=58*Math.pow(Math.max(0,Math.sin(t*.55)),7);process({x:12+a,y:22+2*Math.sin(t*2),z:37+2*Math.cos(t*2)});};
+ sample();timer=setInterval(sample,80);
+}
+el('start').addEventListener('click',real);el('demo').addEventListener('click',demo);
+el('baseline').addEventListener('click',()=>{if(!last||capture)return;capture={start:performance.now(),sum:{x:0,y:0,z:0},n:0};el('baseline').disabled=true;el('baseMsg').textContent='2초 동안 휴대전화를 움직이지 마세요. 기준 벡터의 평균을 계산 중입니다.';});
+el('reset').addEventListener('click',()=>{clearReadings();if(mode==='real'||mode==='demo')el('baseMsg').textContent='기록과 기준값을 초기화했습니다. 필요하면 기준값을 다시 설정하세요.';});
+window.addEventListener('resize',draw);document.addEventListener('visibilitychange',()=>{if(document.hidden&&(mode==='real'||mode==='pending'||mode==='demo')){stop();updateStatus('대기 중','다른 화면으로 이동하여 측정을 중지했습니다. 다시 측정을 시작하세요.');}});render();
+</script>
+</body>
+</html>
